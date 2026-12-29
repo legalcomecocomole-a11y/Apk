@@ -1,0 +1,25 @@
+name: Gerar APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o projeto.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk VRdeBolso.apk
+      - run: cp controle/build/outputs/apk/debug/controle-debug.apk FNSControle.apk
+      - run: gh release create "v${{ github.run_number }}" VRdeBolso.apk FNSControle.apk --title "VR FNS ${{ github.run_number }}" --notes "APK de teste"
+        env:
+          GH_TOKEN: ${{ github.token }}
